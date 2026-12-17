@@ -34,3 +34,22 @@ with st.form("Form_lançamento"):
                 dados = novo
             dados.to_csv(arquivo, index=False)
             st.success(f"Lançamento salvo: {horas}h de {profissional} no projeto {projeto}.")
+
+st.header("Consulta de Lançamentos")
+try:
+    dados = pd.read_csv(arquivo)
+except (FileNotFoundError, pd.errors.EmptyDataError):
+    dados = pd.DataFrame()
+
+if dados.empty:
+    st.info("Nenhum lançamento salvo ainda. Use o formulario acima para lançar as primeiras horas.")
+else:
+        st.dataframe(dados, width="stretch")
+
+        st.subheader("Total de horas por projetos")
+        por_projetos = dados.groupby("projeto")["horas"].sum()
+        st.bar_chart(por_projetos)
+
+        st.subheader("Total de horas por profissional")
+        por_profissional = dados.groupby("profissional")["horas"].sum()
+        st.dataframe(por_profissional)
